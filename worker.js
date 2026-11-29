@@ -1,67 +1,102 @@
-
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
+    const corsHeaders = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type"
+    };
 
-    if (url.pathname === "/api/generate" && request.method === "POST") {
-      try {
-        if (!env.GEMINI_API_KEY) {
-          return Response.json(
-            { error: "GEMINI_API_KEY secret missing" },
-            { status: 500 }
-          );
+    const json = (data, status = 200) =>
+      new Response(JSON.stringify(data), {
+        status,
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json"
         }
+      });
 
-        const body = await request.json();
-        const prompt = String(body.prompt || "").trim();
-
-        if (!prompt) {
-          return Response.json(
-            { error: "Prompt is required" },
-            { status: 400 }
-          );
-        }
-
-        const response = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": env.GEMINI_API_KEY
-            },
-            body: JSON.stringify({
-              contents: [{
-                parts: [{ text: prompt }]
-              }],
-              generationConfig: {
-                temperature: 0.8,
-                maxOutputTokens: 2048
-              }
-            })
-          }
-        );
-
-        const result = await response.json();
-
-        return Response.json(result, {
-          status: response.status
-        });
-
-      } catch (error) {
-        return Response.json(
-          { error: error.message || "Server error" },
-          { status: 500 }
-        );
-      }
-    }
-
-    if (!env.ASSETS) {
-      return new Response("ASSETS binding missing", {
-        status: 500
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders
       });
     }
 
-    return env.ASSETS.fetch(request);
+    const url = new URL(request.url);
+
+    if (url.pathname === "/" && request.method === "GET") {
+      return json({
+        status: "VABRA AI STUDIO Worker is running",
+        version: "2.0"
+      });
+    }
+
+    if (url.pathname !== "/api/generate") {
+      return json({ error: "Route not found" }, 404);
+    }
+
+    if (request.method !== "POST") {
+      return json({ error: "POST method required" }, 405);
+    }
+
+    if (!env.GEMINI_API_KEY) {
+      return json({
+        error: "GEMINI_API_KEY secret missing. Cloudflare Settings તપાસો."
+      }, 500);
+    }
+
+    try {
+      const body = await request.json();
+
+      let contents = body.contents;
+
+      if (!contents && body.prompt) {
+        contents = [
+          {
+            parts: [{ text: body.prompt }]
+          }
+        ];
+      }
+
+      if (!contents) {
+        return json({
+          error: "Prompt અથવા contents મોકલો."
+        }, 400);
+      }
+
+      const response = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" +
+          encodeURIComponent(env.GEMINI_API_KEY),
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            contents,
+            generationConfig: body.generationConfig || {
+              temperature: 0.8,
+              maxOutputTokens: 2048
+            }
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        return json({
+          error: result.error?.message || "Gemini API error",
+          details: result
+        }, response.status);
+      }
+
+      return json(result);
+
+    } catch (error) {
+      return json({
+        error: error.message || "Worker error"
+      }, 500);
+    }
   }
 };
