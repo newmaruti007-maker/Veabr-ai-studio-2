@@ -28,7 +28,7 @@ export default {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "x-goog-api-key": env.GEMINI_API_KEY
+              "x-goog-api-key": String(env.GEMINI_API_KEY || "").trim()
             },
             body: JSON.stringify({
               contents: [{
