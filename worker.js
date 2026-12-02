@@ -16,7 +16,7 @@ export default {
 
         if (!apiKey) {
           return Response.json(
-            { error: "GEMINI_API_KEY Secret missing. Check Cloudflare Settings." },
+            { error: "GEMINI_API_KEY Secret missing" },
             { status: 500 }
           );
         }
@@ -31,16 +31,14 @@ export default {
           );
         }
 
-        const apiUrl = new URL(
-          https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent
-        );
+        const apiUrl =
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
-        apiUrl.searchParams.set("key", apiKey);
-
-        const response = await fetch(apiUrl.toString(), {
+        const response = await fetch(apiUrl, {
           method: "POST",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
           },
           body: JSON.stringify({
             contents: [{
@@ -56,13 +54,10 @@ export default {
         const result = await response.json();
 
         if (!response.ok) {
-          const message =
-            result?.error?.message ||
-            result?.message ||
-            JSON.stringify(result);
-
           return Response.json(
-            { error: message },
+            {
+              error: result?.error?.message || "Gemini API error"
+            },
             { status: response.status }
           );
         }
@@ -73,7 +68,7 @@ export default {
 
         if (!text) {
           return Response.json(
-            { error: "Gemini returned an empty response." },
+            { error: "Gemini returned an empty response" },
             { status: 502 }
           );
         }
