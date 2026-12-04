@@ -3,10 +3,21 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // AGNES TEXT GENERATION
-    if (url.pathname === "/api/generate" && request.method === "POST") {
+    // API KEY CLEANUP
+    const apiKey = String(env.AGNES_API_KEY || "")
+      .replace(/\s+/g, "");
+
+    // TEXT GENERATION
+    if (url.pathname === "/api/generate") {
+      if (request.method !== "POST") {
+        return Response.json(
+          { error: "Only POST requests are allowed" },
+          { status: 405 }
+        );
+      }
+
       try {
-        if (!env.AGNES_API_KEY) {
+        if (!apiKey) {
           return Response.json(
             { error: "AGNES_API_KEY secret missing" },
             { status: 500 }
@@ -28,13 +39,16 @@ export default {
           {
             method: "POST",
             headers: {
-              "Authorization": `Bearer ${env.AGNES_API_KEY}`,
+              "Authorization": `Bearer ${apiKey}`,
               "Content-Type": "application/json"
             },
             body: JSON.stringify({
               model: "agnes-2.5-flash",
               messages: [
-                { role: "user", content: prompt }
+                {
+                  role: "user",
+                  content: prompt
+                }
               ],
               temperature: 0.8,
               max_tokens: 2048
@@ -42,13 +56,23 @@ export default {
           }
         );
 
-        const result = await response.json();
+        const raw = await response.text();
+        let result = {};
+
+        try {
+          result = JSON.parse(raw);
+        } catch {
+          result = {};
+        }
 
         if (!response.ok) {
           return Response.json(
             {
-              error: result.error?.message || "Agnes text API error",
-              status: response.status
+              error:
+                result.error?.message ||
+                result.message ||
+                raw ||
+                "Agnes text API error"
             },
             { status: response.status }
           );
@@ -68,16 +92,23 @@ export default {
 
       } catch (error) {
         return Response.json(
-          { error: error.message || "Text generation failed" },
+          { error: String(error.message || error) },
           { status: 500 }
         );
       }
     }
 
-    // AGNES IMAGE GENERATION
-    if (url.pathname === "/api/image" && request.method === "POST") {
+    // IMAGE GENERATION
+    if (url.pathname === "/api/image") {
+      if (request.method !== "POST") {
+        return Response.json(
+          { error: "Only POST requests are allowed" },
+          { status: 405 }
+        );
+      }
+
       try {
-        if (!env.AGNES_API_KEY) {
+        if (!apiKey) {
           return Response.json(
             { error: "AGNES_API_KEY secret missing" },
             { status: 500 }
@@ -99,7 +130,7 @@ export default {
           {
             method: "POST",
             headers: {
-              "Authorization": `Bearer ${env.AGNES_API_KEY}`,
+              "Authorization": `Bearer ${apiKey}`,
               "Content-Type": "application/json"
             },
             body: JSON.stringify({
@@ -111,14 +142,23 @@ export default {
           }
         );
 
-        const result = await response.json();
+        const raw = await response.text();
+        let result = {};
+
+        try {
+          result = JSON.parse(raw);
+        } catch {
+          result = {};
+        }
 
         if (!response.ok) {
           return Response.json(
             {
-              error: result.error?.message ||
-                result.message || "Agnes image API error",
-              status: response.status
+              error:
+                result.error?.message ||
+                result.message ||
+                raw ||
+                "Agnes image API error"
             },
             { status: response.status }
           );
@@ -126,6 +166,7 @@ export default {
 
         const item = result.data?.[0];
 
+        // IMAGE URL RESPONSE
         if (item?.url) {
           const imageResponse = await fetch(item.url);
 
@@ -146,6 +187,7 @@ export default {
           });
         }
 
+        // BASE64 IMAGE RESPONSE
         if (item?.b64_json) {
           const binary = Uint8Array.from(
             atob(item.b64_json),
@@ -167,19 +209,19 @@ export default {
 
       } catch (error) {
         return Response.json(
-          { error: error.message || "Image generation failed" },
+          { error: String(error.message || error) },
           { status: 500 }
         );
       }
     }
 
     // WEBSITE ASSETS
-    if (!env.ASSETS) {
-      return new Response("ASSETS binding missing", {
-        status: 500
-      });
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
     }
 
-    return env.ASSETS.fetch(request);
+    return new Response("ASSETS binding missing", {
+      status: 500
+    });
   }
 };
