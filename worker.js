@@ -121,7 +121,19 @@ export default {
           );
         }
 
-        return Response.json(result);
+        const answer =
+  result.candidates?.[0]?.content?.parts
+    ?.map(part => part.text || '')
+    .join('') || '';
+
+if (!answer) {
+  return Response.json(
+    { error: "AI તરફથી ખાલી જવાબ મળ્યો." },
+    { status: 502 }
+  );
+}
+
+return Response.json({ text: answer });
 
       } catch (error) {
         return Response.json(
