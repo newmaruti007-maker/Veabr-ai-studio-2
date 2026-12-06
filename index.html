@@ -166,11 +166,11 @@ async function generateVideo(prompt,ratio,length,imageData=null){
   method:'POST',
   headers:{'Content-Type':'application/json'},
   body:JSON.stringify({
-   prompt,
-   seconds:secondsFromLength(length),
-   aspect_ratio:ratio
-  })
- });
+ prompt,
+ seconds:secondsFromLength(length),
+ aspect_ratio:ratio,
+ image:imageData
+})
 
  if(!createResponse.ok){
   throw new Error(await readError(createResponse));
