@@ -3,35 +3,37 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // API KEY CLEANUP
-    const apiKey = String(env.AGNES_API_KEY || "")
-      .replace(/\s+/g, "");
+    // Clean API key to avoid invalid header errors
+    const apiKey = String(env.AGNES_API_KEY || "").trim();
+
+    const json = (data, status = 200) =>
+      Response.json(data, { status });
+
+    async function readJson(response) {
+      const raw = await response.text();
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return { message: raw || "Invalid API response" };
+      }
+    }
 
     // TEXT GENERATION
     if (url.pathname === "/api/generate") {
       if (request.method !== "POST") {
-        return Response.json(
-          { error: "Only POST requests are allowed" },
-          { status: 405 }
-        );
+        return json({ error: "Only POST requests are allowed" }, 405);
       }
 
       try {
         if (!apiKey) {
-          return Response.json(
-            { error: "AGNES_API_KEY secret missing" },
-            { status: 500 }
-          );
+          return json({ error: "AGNES_API_KEY secret missing" }, 500);
         }
 
         const body = await request.json();
         const prompt = String(body.prompt || "").trim();
 
         if (!prompt) {
-          return Response.json(
-            { error: "Prompt is required" },
-            { status: 400 }
-          );
+          return json({ error: "Prompt is required" }, 400);
         }
 
         const response = await fetch(
@@ -39,90 +41,74 @@ export default {
           {
             method: "POST",
             headers: {
-              "Authorization": `Bearer ${apiKey}`,
+              Authorization: `Bearer ${apiKey}`,
               "Content-Type": "application/json"
             },
             body: JSON.stringify({
-              model: "agnes-2.5-flash",
-              messages: [
-                {
-                  role: "user",
-                  content: prompt
-                }
-              ],
+              model: "agnes-3.0-flash",
+              messages: [{ role: "user", content: prompt }],
               temperature: 0.8,
               max_tokens: 2048
             })
           }
         );
 
-        const raw = await response.text();
-        let result = {};
-
-        try {
-          result = JSON.parse(raw);
-        } catch {
-          result = {};
-        }
+        const result = await readJson(response);
 
         if (!response.ok) {
-          return Response.json(
-            {
-              error:
-                result.error?.message ||
-                result.message ||
-                raw ||
-                "Agnes text API error"
-            },
-            { status: response.status }
-          );
+          return json({
+            error: result.error?.message ||
+              result.message || "Agnes text API error"
+          }, response.status);
         }
 
         const answer =
           result.choices?.[0]?.message?.content || "";
 
         if (!answer) {
-          return Response.json(
-            { error: "Agnes returned an empty response" },
-            { status: 502 }
-          );
+          return json({ error: "Agnes returned an empty response" }, 502);
         }
 
-        return Response.json({ text: answer });
+        return json({ text: answer });
 
       } catch (error) {
-        return Response.json(
-          { error: String(error.message || error) },
-          { status: 500 }
-        );
+        return json({ error: String(error.message || error) }, 500);
       }
     }
 
-    // IMAGE GENERATION
+    // IMAGE GENERATION AND IMAGE EDITING
     if (url.pathname === "/api/image") {
       if (request.method !== "POST") {
-        return Response.json(
-          { error: "Only POST requests are allowed" },
-          { status: 405 }
-        );
+        return json({ error: "Only POST requests are allowed" }, 405);
       }
 
       try {
         if (!apiKey) {
-          return Response.json(
-            { error: "AGNES_API_KEY secret missing" },
-            { status: 500 }
-          );
+          return json({ error: "AGNES_API_KEY secret missing" }, 500);
         }
 
         const body = await request.json();
         const prompt = String(body.prompt || "").trim();
 
         if (!prompt) {
-          return Response.json(
-            { error: "Image prompt is required" },
-            { status: 400 }
-          );
+          return json({ error: "Image prompt is required" }, 400);
+        }
+
+        const payload = {
+          model: "agnes-image-2.5-flash",
+          prompt,
+          size: "1K",
+          ratio: body.ratio || "1:1",
+          extra_body: {
+            response_format: "url"
+          }
+        };
+
+        // Optional reference image for image editing
+        if (body.image?.data && body.image?.mime_type) {
+          payload.extra_body.image = [
+            `data:${body.image.mime_type};base64,${body.image.data}`
+          ];
         }
 
         const response = await fetch(
@@ -130,64 +116,42 @@ export default {
           {
             method: "POST",
             headers: {
-              "Authorization": `Bearer ${apiKey}`,
+              Authorization: `Bearer ${apiKey}`,
               "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-              model: "agnes-image-2.5-flash",
-              prompt: prompt,
-              n: 1,
-              size: "1024x1024"
-            })
+            body: JSON.stringify(payload)
           }
         );
 
-        const raw = await response.text();
-        let result = {};
-
-        try {
-          result = JSON.parse(raw);
-        } catch {
-          result = {};
-        }
+        const result = await readJson(response);
 
         if (!response.ok) {
-          return Response.json(
-            {
-              error:
-                result.error?.message ||
-                result.message ||
-                raw ||
-                "Agnes image API error"
-            },
-            { status: response.status }
-          );
+          return json({
+            error: result.error?.message ||
+              result.message || "Agnes image API error"
+          }, response.status);
         }
 
         const item = result.data?.[0];
 
-        // IMAGE URL RESPONSE
+        // Image URL response
         if (item?.url) {
           const imageResponse = await fetch(item.url);
 
           if (!imageResponse.ok) {
-            return Response.json(
-              { error: "Could not download generated image" },
-              { status: 502 }
-            );
+            return json({ error: "Could not download generated image" }, 502);
           }
 
           return new Response(imageResponse.body, {
             headers: {
               "Content-Type":
-                imageResponse.headers.get("Content-Type") ||
-                "image/png",
+                imageResponse.headers.get("Content-Type") || "image/png",
               "Cache-Control": "no-store"
             }
           });
         }
 
-        // BASE64 IMAGE RESPONSE
+        // Base64 image response
         if (item?.b64_json) {
           const binary = Uint8Array.from(
             atob(item.b64_json),
@@ -202,39 +166,29 @@ export default {
           });
         }
 
-        return Response.json(
-          { error: "Agnes returned no image" },
-          { status: 502 }
-        );
+        return json({ error: "Agnes returned no image" }, 502);
 
       } catch (error) {
-        return Response.json(
-          { error: String(error.message || error) },
-          { status: 500 }
-        );
+        return json({ error: String(error.message || error) }, 500);
       }
     }
 
-    // AGNES VIDEO GENERATION
-    if (url.pathname === "/api/video" && request.method === "POST") {
-      try {
-        const apiKey = String(env.AGNES_API_KEY || "").trim();
+    // VIDEO GENERATION
+    if (url.pathname === "/api/video") {
+      if (request.method !== "POST") {
+        return json({ error: "Only POST requests are allowed" }, 405);
+      }
 
+      try {
         if (!apiKey) {
-          return Response.json(
-            { error: "AGNES_API_KEY secret missing" },
-            { status: 500 }
-          );
+          return json({ error: "AGNES_API_KEY secret missing" }, 500);
         }
 
         const body = await request.json();
         const prompt = String(body.prompt || "").trim();
 
         if (!prompt) {
-          return Response.json(
-            { error: "Video prompt is required" },
-            { status: 400 }
-          );
+          return json({ error: "Video prompt is required" }, 400);
         }
 
         const seconds = Math.min(
@@ -242,69 +196,74 @@ export default {
           Math.max(4, parseInt(body.seconds, 10) || 10)
         );
 
+        const payload = {
+          model: "agnes-video-2.5-flash",
+          prompt,
+          mode: body.image ? "img2video" : "text",
+          seconds: String(seconds),
+          size: "720P",
+          aspect_ratio: body.aspect_ratio || "9:16",
+          n: 1
+        };
+
+        if (body.image?.data && body.image?.mime_type) {
+          payload.first_frame =
+            `data:${body.image.mime_type};base64,${body.image.data}`;
+        }
+
         const response = await fetch(
           "https://apihub.agnes-ai.com/v1/videos",
           {
             method: "POST",
             headers: {
-              "Authorization": `Bearer ${apiKey}`,
+              Authorization: `Bearer ${apiKey}`,
               "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-              model: "agnes-video-2.5-flash",
-              prompt,
-              mode: "text",
-              seconds: String(seconds),
-              size: "720P",
-              aspect_ratio: body.aspect_ratio || "9:16",
-              n: 1
-            })
+            body: JSON.stringify(payload)
           }
         );
 
-        const result = await response.json();
+        const result = await readJson(response);
 
         if (!response.ok) {
-          return Response.json(
-            {
-              error: result.error?.message ||
-                result.message || "Agnes video API error"
-            },
-            { status: response.status }
-          );
+          return json({
+            error: result.error?.message ||
+              result.message || "Agnes video API error"
+          }, response.status);
         }
 
         if (!result.video_id) {
-          return Response.json(
-            { error: "Video ID મળ્યો નથી", details: result },
-            { status: 502 }
-          );
+          return json({
+            error: "Video ID મળ્યો નથી",
+            details: result
+          }, 502);
         }
 
-        return Response.json({
+        return json({
           video_id: result.video_id,
           status: result.status || "processing"
         });
 
       } catch (error) {
-        return Response.json(
-          { error: String(error.message || error) },
-          { status: 500 }
-        );
+        return json({ error: String(error.message || error) }, 500);
       }
     }
 
     // CHECK VIDEO STATUS
-    if (url.pathname === "/api/video-status" && request.method === "GET") {
+    if (url.pathname === "/api/video-status") {
+      if (request.method !== "GET") {
+        return json({ error: "Only GET requests are allowed" }, 405);
+      }
+
       try {
-        const apiKey = String(env.AGNES_API_KEY || "").trim();
+        if (!apiKey) {
+          return json({ error: "AGNES_API_KEY secret missing" }, 500);
+        }
+
         const videoId = url.searchParams.get("video_id");
 
-        if (!apiKey || !videoId) {
-          return Response.json(
-            { error: "API key or video_id missing" },
-            { status: 400 }
-          );
+        if (!videoId) {
+          return json({ error: "video_id missing" }, 400);
         }
 
         const checkUrl =
@@ -314,32 +273,28 @@ export default {
 
         const response = await fetch(checkUrl, {
           headers: {
-            "Authorization": `Bearer ${apiKey}`
+            Authorization: `Bearer ${apiKey}`
           }
         });
 
-        const result = await response.json();
+        const result = await readJson(response);
 
         if (!response.ok) {
-          return Response.json(
-            { error: result.error?.message ||
-                result.message || "Video status check failed" },
-            { status: response.status }
-          );
+          return json({
+            error: result.error?.message ||
+              result.message || "Video status check failed"
+          }, response.status);
         }
 
-        return Response.json({
-          status: result.status,
-          progress: result.progress,
-          url: result.url || null,
+        return json({
+          status: result.status || "processing",
+          progress: result.progress ?? null,
+          url: result.url || result.metadata?.url || null,
           error: result.error || null
         });
 
       } catch (error) {
-        return Response.json(
-          { error: String(error.message || error) },
-          { status: 500 }
-        );
+        return json({ error: String(error.message || error) }, 500);
       }
     }
 
@@ -348,8 +303,6 @@ export default {
       return env.ASSETS.fetch(request);
     }
 
-    return new Response("ASSETS binding missing", {
-      status: 500
-    });
+    return new Response("ASSETS binding missing", { status: 500 });
   }
 };
