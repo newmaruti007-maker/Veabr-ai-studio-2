@@ -4,7 +4,8 @@ export default {
     const url = new URL(request.url);
 
     // Clean API key to avoid invalid header errors
-    const apiKey = String(env.AGNES_API_KEY || "").trim();
+    const apiKey = String(env.AGNES_API_KEY || "")
+  .replace(/\s+/g, "");
 
     const json = (data, status = 200) =>
       Response.json(data, { status });
