@@ -268,12 +268,28 @@ $('generate').addEventListener('click',async()=>{
    return;
   }
 
-  // Actual text-to-video generation
-  if(selected==='text-video'){
-   const videoPrompt=`${prompt}. Visual style: ${style}. Aspect ratio: ${ratio}. Duration: ${length}. Cinematic composition, clear subject, natural motion, detailed scene, suitable lighting.`;
-   await generateVideo(videoPrompt,ratio,length);
-   return;
+  
+// Actual text-to-video and image-to-video generation
+if(selected==='text-video'||selected==='image-video'){
+
+ let imageData=null;
+
+ if(selected==='image-video'){
+  const file=$('image').files[0];
+
+  if(!file){
+   throw new Error('પહેલા Reference Image અપલોડ કરો.');
   }
+
+  imageData=await imageToBase64(file);
+ }
+
+ const videoPrompt=`${prompt}. Visual style: ${style}. Aspect ratio: ${ratio}. Duration: ${length}. Cinematic composition, clear subject, natural motion, detailed scene, suitable lighting.`;
+
+ await generateVideo(videoPrompt,ratio,length,imageData);
+ return;
+}
+
 
   // Remaining text-based modes use Agnes text API.
   const instruction=`You are a creative assistant for VABRA AI STUDIO.
