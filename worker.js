@@ -11,7 +11,7 @@ export default {
     }
 
     const apiKey = String(env.AGNES_API_KEY || "")
-  .replace(/[\r\n\t]/g, "")
+  .replace(/[\u0000-\u001F\u007F]/g, "")
   .trim();
 
     if (url.pathname === "/api/generate") {
