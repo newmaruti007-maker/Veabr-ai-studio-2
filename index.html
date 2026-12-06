@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="gu">
 <head>
@@ -6,508 +5,278 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07152f">
 <title>VABRA AI STUDIO 2.0</title>
-
 <style>
-:root{
-  --bg:#07132b;
-  --panel:#101f3a;
-  --line:#2b4162;
-  --text:#f4f7ff;
-  --muted:#a9bbd5;
-  --cyan:#55d6e8;
-}
+:root{--bg:#07132b;--panel:#101f3a;--line:#2b4162;--text:#f4f7ff;--muted:#a9bbd5;--cyan:#55d6e8}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:radial-gradient(ellipse at 20% 0,#182c58 0,transparent 42%),var(--bg);
-  color:var(--text);
-  font-family:system-ui,-apple-system,"Noto Sans Gujarati",sans-serif;
-  padding:16px;
-}
+body{margin:0;background:radial-gradient(ellipse at 20% 0,#182c58 0,transparent 42%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Gujarati",sans-serif;padding:16px}
 .wrap{max-width:900px;margin:auto}
-.top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  margin:5px 0 24px;
-}
-.brand{font-weight:850;font-size:20px}
-.brand span{color:var(--cyan)}
-.tag{
-  font-size:12px;
-  color:var(--cyan);
-  border:1px solid #356179;
-  border-radius:99px;
-  padding:7px 12px;
-}
-.hero{margin:10px 0 22px}
-.hero h1{font-size:clamp(28px,6vw,42px);margin:8px 0}
-.hero p{color:var(--muted)}
-.panel{
-  background:linear-gradient(160deg,#132541,#0d1a32);
-  border:1px solid var(--line);
-  border-radius:20px;
-  padding:18px;
-  margin-bottom:16px;
-  box-shadow:0 12px 35px #0002;
-}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:5px 0 24px}
+.brand{font-weight:850;font-size:20px;letter-spacing:.4px}.brand span{color:var(--cyan)}
+.tag{font-size:12px;color:var(--cyan);border:1px solid #356179;border-radius:99px;padding:7px 12px}
+.hero{margin:10px 0 22px}.hero h1{font-size:clamp(28px,6vw,42px);margin:8px 0}.hero p{color:var(--muted);margin:0}
+.panel{background:linear-gradient(160deg,#132541,#0d1a32);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 12px 35px #0002}
 h2{font-size:21px;margin:0 0 14px}
-.modes{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:9px;
-}
-.mode{
-  background:#0b1930;
-  border:1px solid var(--line);
-  color:var(--text);
-  padding:12px 8px;
-  border-radius:13px;
-  font-size:14px;
-  cursor:pointer;
-  min-height:48px;
-}
-.mode.active{
-  background:linear-gradient(130deg,#087bb7,#2464c6);
-  border-color:#39b6e5;
-}
-label{
-  display:block;
-  color:#d4e1f2;
-  margin:14px 0 7px;
-  font-size:14px;
-}
-input,select,textarea{
-  width:100%;
-  background:#09162c;
-  border:1px solid #334966;
-  border-radius:12px;
-  color:white;
-  padding:12px;
-  font:inherit;
-  outline:none;
-}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.mode{background:#0b1930;border:1px solid var(--line);color:var(--text);padding:12px 8px;border-radius:13px;font-size:14px;cursor:pointer;min-height:48px}
+.mode.active{background:linear-gradient(130deg,#087bb7,#2464c6);border-color:#39b6e5}
+label{display:block;color:#d4e1f2;margin:14px 0 7px;font-size:14px}
+input,select,textarea{width:100%;background:#09162c;border:1px solid #334966;border-radius:12px;color:white;padding:12px;font:inherit;outline:none}
 textarea{min-height:125px;resize:vertical}
 input:focus,textarea:focus,select:focus{border-color:var(--cyan)}
-.row{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-}
-.btn{
-  border:0;
-  border-radius:12px;
-  padding:14px 16px;
-  color:white;
-  background:linear-gradient(120deg,#0787c9,#3569dd);
-  font-weight:700;
-  font-size:16px;
-  cursor:pointer;
-  width:100%;
-  margin-top:14px;
-}
-.btn:disabled{opacity:.55;cursor:wait}
-.btn.secondary{
-  background:#203653;
-  border:1px solid #39516f;
-}
-.status{
-  color:var(--muted);
-  margin:12px 0 0;
-  white-space:pre-wrap;
-}
-.output{
-  white-space:pre-wrap;
-  line-height:1.6;
-  min-height:90px;
-  background:#09162c;
-  border:1px solid #304763;
-  border-radius:12px;
-  padding:14px;
-  overflow-wrap:anywhere;
-}
-.small{font-size:12px;color:var(--muted);line-height:1.5}
-.file{padding:10px;border:1px dashed #49617d;border-radius:12px}
-.hidden{display:none}
-.foot{text-align:center;color:#7e93b2;font-size:12px;padding:12px}
-#preview img,#mediaResult img{
-  max-width:100%;
-  max-height:500px;
-  border-radius:14px;
-  margin-top:12px;
-}
-#mediaResult video{
-  width:100%;
-  max-height:500px;
-  border-radius:14px;
-  margin-top:12px;
-  background:#000;
-}
-.download{
-  display:block;
-  color:#55d6e8;
-  margin-top:12px;
-  font-weight:700;
-}
-@media(min-width:620px){
-  .modes{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .panel{padding:22px}
-}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{border:0;border-radius:12px;padding:14px 16px;color:white;background:linear-gradient(120deg,#0787c9,#3569dd);font-weight:700;font-size:16px;cursor:pointer;width:100%;margin-top:14px}
+.btn:disabled{opacity:.55;cursor:wait}.btn.secondary{background:#203653;border:1px solid #39516f}
+.status{color:var(--muted);margin:12px 0 0;white-space:pre-wrap}
+.output{white-space:pre-wrap;line-height:1.6;min-height:90px;background:#09162c;border:1px solid #304763;border-radius:12px;padding:14px;overflow-wrap:anywhere}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.file{padding:10px;border:1px dashed #49617d;border-radius:12px}
+.hidden{display:none}.foot{text-align:center;color:#7e93b2;font-size:12px;padding:12px}
+#preview img,#mediaResult img{max-width:100%;max-height:420px;border-radius:12px;margin-top:10px}
+#mediaResult video{width:100%;max-height:520px;border-radius:12px;margin-top:12px;background:#000}
+.download{display:block;color:var(--cyan);margin:12px 0;text-decoration:underline}
+@media(min-width:620px){.modes{grid-template-columns:repeat(4,minmax(0,1fr))}.panel{padding:22px}}
 </style>
 </head>
-
 <body>
 <div class="wrap">
-
-<header class="top">
-  <div class="brand">✦ VABRA <span>AI STUDIO</span></div>
-  <div class="tag">VERSION 2.0</div>
-</header>
-
-<section class="hero">
-  <h1>તમારી કલ્પના, AI સાથે ✨</h1>
-  <p>તમારા વિચારોને AI લખાણ, સ્ટોરી, ઇમેજ અને વિડિયોમાં ફેરવો.</p>
-</section>
+<header class="top"><div class="brand">✦ VABRA <span>AI STUDIO</span></div><div class="tag">VERSION 2.0</div></header>
+<section class="hero"><h1>તમારી કલ્પના, AI સાથે ✨</h1><p>તમારા વિચારોને સર્જનાત્મક લખાણ, સ્ટોરી અને AI પ્રોમ્પ્ટમાં ફેરવો.</p></section>
 
 <section class="panel">
 <h2>🎬 Create Studio</h2>
-
-<div class="modes">
-  <button class="mode active" data-mode="text-video">Text to Video</button>
-  <button class="mode" data-mode="image-video">Image to Video</button>
-  <button class="mode" data-mode="image-image">Image to Image</button>
-  <button class="mode" data-mode="text-image">Writing to Image</button>
-  <button class="mode" data-mode="story">AI Story</button>
-  <button class="mode" data-mode="script">AI Script</button>
-  <button class="mode" data-mode="voice">AI Voice Script</button>
-  <button class="mode" data-mode="music">AI Music Prompt</button>
+<div class="modes" id="modes">
+<button class="mode active" data-mode="text-video">Text to Video</button>
+<button class="mode" data-mode="image-video">Image to Video</button>
+<button class="mode" data-mode="image-image">Image to Image</button>
+<button class="mode" data-mode="text-image">Writing to Image</button>
+<button class="mode" data-mode="story">AI Story</button>
+<button class="mode" data-mode="script">AI Script</button>
+<button class="mode" data-mode="voice">AI Voice Script</button>
+<button class="mode" data-mode="music">AI Music Prompt</button>
 </div>
 
 <label for="prompt">તમારો વિષય / સીન / પ્રોમ્પ્ટ</label>
 <textarea id="prompt" placeholder="તમારો વિચાર અહીં લખો..."></textarea>
 
 <div id="uploadBox" class="hidden">
-  <label for="image">Reference image</label>
-  <input class="file" id="image" type="file" accept="image/*">
-  <div id="preview"></div>
+<label for="image">Reference image (વૈકલ્પિક)</label>
+<input class="file" id="image" type="file" accept="image/*">
+<div id="preview"></div>
 </div>
 
 <div class="row">
-  <div>
-    <label for="language">Output language</label>
-    <select id="language">
-      <option>ગુજરાતી</option>
-      <option>Hindi</option>
-      <option>English</option>
-    </select>
-  </div>
-  <div>
-    <label for="length">Length</label>
-    <select id="length">
-      <option>4 seconds</option>
-      <option>6 seconds</option>
-      <option>8 seconds</option>
-      <option selected>10 seconds</option>
-      <option>12 seconds</option>
-    </select>
-  </div>
+<div><label for="language">Output language</label><select id="language"><option>ગુજરાતી</option><option>Hindi</option><option>English</option></select></div>
+<div><label for="length">Length</label><select id="length"><option>Short</option><option selected>10 seconds</option><option>20 seconds</option><option>30 seconds</option><option>1 minute</option><option>Long</option></select></div>
 </div>
-
 <div class="row">
-  <div>
-    <label for="ratio">Aspect ratio</label>
-    <select id="ratio">
-      <option value="9:16">9:16 (Reels/Shorts)</option>
-      <option value="16:9">16:9 (YouTube)</option>
-      <option value="1:1">1:1 (Square)</option>
-      <option value="4:5">4:5</option>
-    </select>
-  </div>
-  <div>
-    <label for="style">Style</label>
-    <select id="style">
-      <option>Cinematic</option>
-      <option>Realistic</option>
-      <option>Anime</option>
-      <option>3D animation</option>
-      <option>Cartoon</option>
-      <option>Documentary</option>
-      <option>Creative</option>
-    </select>
-  </div>
+<div><label for="ratio">Aspect ratio</label><select id="ratio"><option value="9:16">9:16 (Reels/Shorts)</option><option value="16:9">16:9 (YouTube)</option><option value="1:1">1:1 (Square)</option><option value="4:5">4:5</option></select></div>
+<div><label for="style">Style</label><select id="style"><option>Cinematic</option><option>Realistic</option><option>Anime</option><option>3D animation</option><option>Cartoon</option><option>Documentary</option><option>Creative</option></select></div>
 </div>
-
 <button id="generate" class="btn">✨ Generate with AI</button>
-
-<p id="status" class="status">
-Cloudflare Worker દ્વારા સુરક્ષિત AI કનેક્શન તૈયાર છે.
-</p>
-
-<p class="small">
-API Key વેબસાઇટમાં નથી. તે Cloudflare Worker Secret માં સુરક્ષિત રાખેલી છે.
-</p>
+<p id="status" class="status">Cloudflare Worker દ્વારા સુરક્ષિત AI કનેક્શન તૈયાર છે. Prompt લખીને Generate દબાવો.</p>
+<p class="small">API Key વેબસાઇટમાં નથી. તે Cloudflare Worker Secret તરીકે રાખેલી હોવી જોઈએ.</p>
 </section>
 
 <section class="panel">
 <h2>📄 AI Result</h2>
-<div id="output" class="output">
-Prompt લખો અને Generate દબાવો. પરિણામ અહીં દેખાશે.
-</div>
+<div id="output" class="output">Prompt લખો અને Generate દબાવો. પરિણામ અહીં દેખાશે.</div>
 <div id="mediaResult"></div>
 <button id="copy" class="btn secondary">Copy Result</button>
 </section>
-
 <div class="foot">VABRA AI STUDIO 2.0 · Creative workspace</div>
 </div>
 
 <script>
-const modeNames = {
-  "text-video":"Text to Video માટે cinematic video prompt બનાવો.",
-  "image-video":"Reference image પરથી animation prompt બનાવો.",
-  "image-image":"Reference image માટે image editing prompt બનાવો.",
-  "text-image":"Text પરથી વિગતવાર image generation prompt બનાવો.",
-  "story":"આ વિષય પર રસપ્રદ વાર્તા લખો.",
-  "script":"આ વિષય માટે video/reel script અને dialogue લખો.",
-  "voice":"Voice-over માટે બોલવા યોગ્ય script લખો.",
-  "music":"AI music-generation prompt બનાવો."
+const modeNames={
+ 'text-video':'Text to Video માટે production-ready prompt બનાવો: subject, scene, camera movement, lighting, motion, visual details.',
+ 'image-video':'Reference image પરથી animation prompt બનાવો. Imageનો subject અને composition જાળવો.',
+ 'image-image':'Reference image માટે image-edit અથવા transformation prompt બનાવો.',
+ 'text-image':'Text પરથી વિગતવાર image-generation prompt બનાવો.',
+ 'story':'આ વિષય પર રસપ્રદ વાર્તા લખો.',
+ 'script':'આ વિષય માટે video/reel script, scenes અને dialogue લખો.',
+ 'voice':'Voice-over માટે બોલવા યોગ્ય script અને delivery સૂચનો બનાવો.',
+ 'music':'AI music-generation prompt બનાવો; mood, instruments, tempo અને structure લખો.'
 };
+let selected='text-video';
+let generatedObjectUrl=null;
+const $=id=>document.getElementById(id);
 
-let selected = "text-video";
-const $ = id => document.getElementById(id);
+document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.mode').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ selected=btn.dataset.mode;
+ $('uploadBox').classList.toggle('hidden',!['image-video','image-image'].includes(selected));
+ $('prompt').placeholder=modeNames[selected];
+ $('mediaResult').innerHTML='';
+}));
 
-document.querySelectorAll(".mode").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".mode").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-
-    selected = btn.dataset.mode;
-
-    $("uploadBox").classList.toggle(
-      "hidden",
-      !["image-video","image-image"].includes(selected)
-    );
-
-    $("prompt").placeholder = modeNames[selected];
-    $("mediaResult").innerHTML = "";
-  });
+$('image').addEventListener('change',()=>{
+ const f=$('image').files[0];
+ $('preview').innerHTML='';
+ if(f){
+  const im=document.createElement('img');
+  im.src=URL.createObjectURL(f);
+  $('preview').appendChild(im);
+ }
 });
 
-$("image").addEventListener("change", () => {
-  const file = $("image").files[0];
-  $("preview").innerHTML = "";
-
-  if (file) {
-    const img = document.createElement("img");
-    img.src = URL.createObjectURL(file);
-    $("preview").appendChild(img);
-  }
-});
-
-function getSeconds() {
-  const match = $("length").value.match(/\d+/);
-  return match ? Math.min(12, Math.max(4, Number(match[0]))) : 10;
+function clearOldMedia(){
+ $('mediaResult').innerHTML='';
+ if(generatedObjectUrl){
+  URL.revokeObjectURL(generatedObjectUrl);
+  generatedObjectUrl=null;
+ }
 }
 
-function getAspectRatio() {
-  return $("ratio").value;
+function showVideo(videoUrl){
+ const video=document.createElement('video');
+ video.controls=true;
+ video.playsInline=true;
+ video.src=videoUrl;
+ $('mediaResult').appendChild(video);
+ const link=document.createElement('a');
+ link.href=videoUrl;
+ link.target='_blank';
+ link.rel='noopener';
+ link.className='download';
+ link.textContent='⬇️ Open / Download Video';
+ $('mediaResult').appendChild(link);
 }
 
-async function readError(response) {
-  const raw = await response.text();
-  try {
-    const data = JSON.parse(raw);
-    return data.error || data.message || raw;
-  } catch {
-    return raw || "Server error";
-  }
+function secondsFromLength(value){
+ const match=String(value).match(/\d+/);
+ const seconds=match?parseInt(match[0],10):10;
+ return Math.min(12,Math.max(4,seconds));
 }
 
-function addDownload(url, filename, label) {
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.textContent = label;
-  link.className = "download";
-  $("mediaResult").appendChild(link);
+async function readError(response){
+ const raw=await response.text();
+ try{
+  const parsed=JSON.parse(raw);
+  return parsed.error||parsed.message||raw;
+ }catch{
+  return raw||`Server error ${response.status}`;
+ }
 }
 
-async function generateImage(prompt) {
-  $("status").textContent = "🎨 Agnes AI Image બનાવી રહ્યું છે...";
+async function generateVideo(prompt,ratio,length){
+ $('status').textContent='🎬 Agnes AI વિડિયો request મોકલી રહ્યું છે...';
+ $('output').textContent='વિડિયો બનાવવાની વિનંતી મોકલાઈ રહી છે. કૃપા કરીને રાહ જુઓ...';
 
-  const response = await fetch("/api/image", {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: JSON.stringify({prompt})
-  });
+ const createResponse=await fetch('/api/video',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({
+   prompt,
+   seconds:secondsFromLength(length),
+   aspect_ratio:ratio
+  })
+ });
 
-  if (!response.ok) {
-    throw new Error(await readError(response));
+ if(!createResponse.ok){
+  throw new Error(await readError(createResponse));
+ }
+
+ const created=await createResponse.json();
+ if(!created.video_id){
+  throw new Error(created.error||'Video ID મળ્યો નથી.');
+ }
+
+ const videoId=created.video_id;
+ $('status').textContent='⏳ Video processing ચાલુ છે... Video ID: '+videoId;
+
+ // Check status every 5 seconds, for up to 5 minutes.
+ for(let attempt=0;attempt<60;attempt++){
+  await new Promise(resolve=>setTimeout(resolve,5000));
+
+  const statusResponse=await fetch(
+   '/api/video-status?video_id='+encodeURIComponent(videoId),
+   {method:'GET',cache:'no-store'}
+  );
+
+  if(!statusResponse.ok){
+   throw new Error(await readError(statusResponse));
   }
 
-  const blob = await response.blob();
+  const info=await statusResponse.json();
+  const state=String(info.status||'processing').toLowerCase();
+  const progress=info.progress;
 
-  if (!blob.type.startsWith("image/")) {
-    throw new Error("Image file મળતી નથી.");
+  $('status').textContent=
+   '⏳ Video બનાવાઈ રહ્યો છે... Status: '+state+
+   (progress!==undefined&&progress!==null?' · Progress: '+progress:'')+
+   ' · કૃપા કરીને પેજ બંધ ન કરો.';
+
+  if(info.url){
+   showVideo(info.url);
+   $('output').textContent='✅ તમારો AI Video તૈયાર છે!';
+   $('status').textContent='✅ Video Generation સફળ થયું. હવે વિડિયો જોઈ અથવા ખોલી શકો છો.';
+   return;
   }
 
-  const imageURL = URL.createObjectURL(blob);
+  if(['failed','error','cancelled','canceled'].includes(state)){
+   throw new Error(info.error||'Video generation નિષ્ફળ થયું. Status: '+state);
+  }
+ }
 
-  const img = document.createElement("img");
-  img.src = imageURL;
-  img.alt = "VABRA AI Generated Image";
-
-  $("mediaResult").appendChild(img);
-  addDownload(imageURL, "vabra-ai-image.png", "⬇️ Download Image");
-
-  $("output").textContent = "✅ તમારી AI Image તૈયાર થઈ ગઈ છે!";
-  $("status").textContent = "✅ Image Generation સફળ થયું.";
+ throw new Error('Video હજી તૈયાર થયો નથી. થોડા સમય પછી ફરી Status તપાસો.');
 }
 
-async function generateVideo(prompt) {
-  $("status").textContent = "🎬 Agnes AI Video request મોકલી રહ્યું છે...";
+$('generate').addEventListener('click',async()=>{
+ const prompt=$('prompt').value.trim();
+ if(!prompt){
+  $('status').textContent='પહેલા વિષય અથવા prompt લખો.';
+  return;
+ }
 
-  const response = await fetch("/api/video", {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: JSON.stringify({
-      prompt,
-      seconds: getSeconds(),
-      aspect_ratio: getAspectRatio()
-    })
-  });
+ const btn=$('generate');
+ btn.disabled=true;
+ btn.textContent='⏳ AI કામ કરી રહ્યું છે...';
+ clearOldMedia();
+ $('status').textContent='AI request મોકલાઈ રહી છે...';
 
-  if (!response.ok) {
-    throw new Error(await readError(response));
+ const language=$('language').value;
+ const length=$('length').value;
+ const ratio=$('ratio').value;
+ const style=$('style').value;
+
+ try{
+  // Actual text-to-image generation
+  if(selected==='text-image'){
+   $('status').textContent='🎨 AI Image બનાવી રહ્યું છે...';
+   const imagePrompt=`${prompt}. Style: ${style}. Aspect ratio: ${ratio}. High quality, detailed image.`;
+   const res=await fetch('/api/image',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({prompt:imagePrompt})
+   });
+   if(!res.ok) throw new Error(await readError(res));
+   const blob=await res.blob();
+   if(!blob.type.startsWith('image/')) throw new Error('Image file મળતી નથી. API response તપાસો.');
+   generatedObjectUrl=URL.createObjectURL(blob);
+   const img=document.createElement('img');
+   img.src=generatedObjectUrl;
+   img.alt='Generated AI Image';
+   $('mediaResult').appendChild(img);
+   const download=document.createElement('a');
+   download.href=generatedObjectUrl;
+   download.download='vabra-ai-image.png';
+   download.className='download';
+   download.textContent='⬇️ Download Image';
+   $('mediaResult').appendChild(download);
+   $('output').textContent='✅ તમારી AI Image તૈયાર થઈ ગઈ છે!';
+   $('status').textContent='✅ Image Generation સફળ થયું. તમે ઇમેજ જોઈ અને Download કરી શકો છો.';
+   return;
   }
 
-  const data = await response.json();
-
-  if (!data.video_id) {
-    throw new Error("Video ID મળ્યો નથી.");
+  // Actual text-to-video generation
+  if(selected==='text-video'){
+   const videoPrompt=`${prompt}. Visual style: ${style}. Aspect ratio: ${ratio}. Duration: ${length}. Cinematic composition, clear subject, natural motion, detailed scene, suitable lighting.`;
+   await generateVideo(videoPrompt,ratio,length);
+   return;
   }
 
-  $("output").textContent =
-    "🎬 Video request સ્વીકારાઈ ગઈ છે.\nVideo ID: " + data.video_id;
-
-  $("status").textContent =
-    "⏳ Video તૈયાર થઈ રહ્યો છે. કૃપા કરીને રાહ જુઓ...";
-
-  await checkVideoStatus(data.video_id);
-}
-
-async function checkVideoStatus(videoId) {
-  const maxAttempts = 60;
-
-  for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    await new Promise(resolve => setTimeout(resolve, 5000));
-
-    const response = await fetch(
-      "/api/video-status?video_id=" + encodeURIComponent(videoId)
-    );
-
-    if (!response.ok) {
-      throw new Error(await readError(response));
-    }
-
-    const data = await response.json();
-    const status = String(data.status || "").toLowerCase();
-
-    $("status").textContent =
-      "⏳ Video તૈયાર થઈ રહ્યો છે...\nStatus: " +
-      (data.status || "processing") +
-      (data.progress != null ? "\nProgress: " + data.progress : "");
-
-    if (["completed","complete","success","succeeded","ready","finished"].includes(status)) {
-      if (!data.url) {
-        throw new Error("Video તૈયાર થયો, પરંતુ Video URL મળ્યો નથી.");
-      }
-
-      const video = document.createElement("video");
-      video.src = data.url;
-      video.controls = true;
-      video.playsInline = true;
-
-      $("mediaResult").appendChild(video);
-      addDownload(data.url, "vabra-ai-video.mp4", "⬇️ Download Video");
-
-      $("output").textContent = "✅ તમારો AI Video તૈયાર થઈ ગયો છે!";
-      $("status").textContent = "✅ Video Generation સફળ થયું.";
-      return;
-    }
-
-    if (["failed","error","cancelled","canceled"].includes(status)) {
-      throw new Error(data.error || "Video generation નિષ્ફળ ગયું.");
-    }
-  }
-
-  throw new Error("Video તૈયાર થવામાં વધુ સમય લાગી રહ્યો છે.");
-}
-
-async function generateText(prompt) {
-  $("status").textContent = "✍️ Agnes AI જવાબ બનાવી રહ્યું છે...";
-
-  const response = await fetch("/api/generate", {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: JSON.stringify({prompt})
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.error || "Text generation failed");
-  }
-
-  if (!data.text) {
-    throw new Error("AI તરફથી ખાલી જવાબ મળ્યો.");
-  }
-
-  $("output").textContent = data.text;
-  $("status").textContent = "✅ Agnes AI result તૈયાર છે.";
-}
-
-$("generate").addEventListener("click", async () => {
-  const prompt = $("prompt").value.trim();
-
-  if (!prompt) {
-    $("status").textContent = "પહેલા વિષય અથવા prompt લખો.";
-    return;
-  }
-
-  const btn = $("generate");
-  btn.disabled = true;
-  btn.textContent = "⏳ AI કામ કરી રહ્યું છે...";
-
-  $("mediaResult").innerHTML = "";
-  $("output").textContent = "AI પરિણામ તૈયાર કરી રહ્યું છે...";
-
-  const language = $("language").value;
-  const style = $("style").value;
-  const ratio = $("ratio").value;
-  const length = $("length").value;
-
-  try {
-    const detailedPrompt =
-      `${prompt}. Style: ${style}. Aspect ratio: ${ratio}. ` +
-      `High quality, detailed, professional result.`;
-
-    if (selected === "text-image") {
-      await generateImage(detailedPrompt);
-      return;
-    }
-
-    if (selected === "text-video") {
-      await generateVideo(
-        `${prompt}. Cinematic style: ${style}. ` +
-        `Aspect ratio: ${ratio}. Duration: ${getSeconds()} seconds. ` +
-        `Include clear subject, scene, motion, camera movement, lighting and mood.`
-      );
-      return;
-    }
-
-    const instruction = `
-You are a creative assistant for VABRA AI STUDIO.
+  // Remaining text-based modes use Agnes text API.
+  const instruction=`You are a creative assistant for VABRA AI STUDIO.
 Respond in ${language}.
 Mode: ${selected}.
 User prompt: ${prompt}.
@@ -515,36 +284,44 @@ Length: ${length}.
 Aspect ratio: ${ratio}.
 Style: ${style}.
 Task: ${modeNames[selected]}.
-Return useful headings and a detailed result.
-For video prompts include subject, scene, motion, camera, lighting, mood and negative prompt.
-For story and script use clear structure.
-For voice and music provide text prompts only.
-`;
+For video prompts include subject, scene, motion, camera, lighting, mood, and negative prompt.
+For story/script use clear structure.
+For voice/music provide text prompts only.
+Return useful headings.`;
 
-    await generateText(instruction);
+  $('status').textContent='AI જવાબ બનાવી રહ્યું છે...';
+  const res=await fetch('/api/generate',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({prompt:instruction,mode:selected,language,length,ratio,style})
+  });
+  if(!res.ok) throw new Error(await readError(res));
+  const data=await res.json();
+  const answer=data.text||'';
+  if(!answer) throw new Error('AI તરફથી ખાલી જવાબ મળ્યો.');
+  $('output').textContent=answer;
 
-    if (["image-image","image-video"].includes(selected)) {
-      $("status").textContent =
-        "✅ Prompt તૈયાર છે. આ મોડનું actual image/video generation હજી Worker માં જોડાયેલું નથી.";
-    }
-
-  } catch (error) {
-    $("status").textContent = "❌ " + error.message;
-    $("output").textContent = "Error: " + error.message;
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "✨ Generate with AI";
+  if(['image-image','image-video'].includes(selected)){
+   $('status').textContent='✅ Prompt તૈયાર છે. આ બે મોડમાં actual image/video generation હજી જોડાયેલું નથી.';
+  }else{
+   $('status').textContent='✅ AI result તૈયાર છે.';
   }
+ }catch(error){
+  $('status').textContent='❌ '+(error.message||String(error));
+  $('output').textContent='Error: '+(error.message||String(error));
+ }finally{
+  btn.disabled=false;
+  btn.textContent='✨ Generate with AI';
+ }
 });
 
-$("copy").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText($("output").textContent);
-    $("status").textContent = "Result copy થયું!";
-  } catch {
-    $("status").textContent =
-      "Copy ન થયું. Result પર long-press કરીને copy કરો.";
-  }
+$('copy').addEventListener('click',async()=>{
+ try{
+  await navigator.clipboard.writeText($('output').textContent);
+  $('status').textContent='Result copy થયું!';
+ }catch{
+  $('status').textContent='Copy ન થયું—resultને long-press કરીને copy કરો.';
+ }
 });
 </script>
 </body>
