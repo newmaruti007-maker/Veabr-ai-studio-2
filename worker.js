@@ -10,7 +10,9 @@ export default {
       catch { return { message: raw || "Invalid API response" }; }
     }
 
-    const apiKey = String(env.AGNES_API_KEY || "").trim();
+    const apiKey = String(env.AGNES_API_KEY || "")
+  .replace(/[\r\n\t]/g, "")
+  .trim();
 
     if (url.pathname === "/api/generate") {
       if (request.method !== "POST") return json({ error: "Only POST requests are allowed" }, 405);
