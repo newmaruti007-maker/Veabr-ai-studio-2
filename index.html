@@ -647,9 +647,13 @@ Return useful headings.
     "Content-Type": "application/json"
    },
    body: JSON.stringify({
-    prompt: instruction
-   })
-  });
+  prompt: instruction,
+  provider: "huggingface"
+})
+    
+    
+  
+
 
   if (!response.ok) {
    throw new Error(await readError(response));
