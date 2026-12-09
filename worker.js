@@ -241,14 +241,19 @@ export default {
         const hasImage = Boolean(body.image?.data && body.image?.mime_type);
 
         const payload = {
-          model: "agnes-video-2.5-flash",
-          prompt,
-          mode: hasImage ? "keyframe" : "text",
-          seconds: String(seconds),
-          size: "720P",
-          if (!hasImage) {
+  model: "agnes-video-2.5-flash",
+  prompt,
+  mode: hasImage ? "keyframe" : "text",
+  seconds: String(seconds),
+  size: "720P",
+  n: 1
+};
+
+if (!hasImage) {
   payload.aspect_ratio = body.aspect_ratio || "9:16";
 }
+
+if (hasImage) {
 
         if (hasImage) {
           payload.first_frame =
