@@ -246,9 +246,9 @@ export default {
           mode: hasImage ? "keyframe" : "text",
           seconds: String(seconds),
           size: "720P",
-          aspect_ratio: body.aspect_ratio || "9:16",
-          n: 1
-        };
+          if (!hasImage) {
+  payload.aspect_ratio = body.aspect_ratio || "9:16";
+}
 
         if (hasImage) {
           payload.first_frame =
