@@ -243,7 +243,7 @@ export default {
         const payload = {
           model: "agnes-video-2.5-flash",
           prompt,
-          mode: hasImage ? "img2video" : "text",
+          mode: hasImage ? "keyframe" : "text",
           seconds: String(seconds),
           size: "720P",
           aspect_ratio: body.aspect_ratio || "9:16",
