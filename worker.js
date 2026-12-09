@@ -252,9 +252,6 @@ export default {
 if (!hasImage) {
   payload.aspect_ratio = body.aspect_ratio || "9:16";
 }
-
-if (hasImage) {
-
         if (hasImage) {
           payload.first_frame =
             `data:${body.image.mime_type};base64,${body.image.data}`;
