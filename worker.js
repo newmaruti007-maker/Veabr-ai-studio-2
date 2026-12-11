@@ -178,10 +178,12 @@ export default {
         const result = await readJson(response);
 
         if (!response.ok) {
-          return json({
-            error: result.error?.message || result.message || "Agnes image API error"
-          }, response.status);
-        }
+  return json({
+    error: result.error?.message || result.message || "Agnes video API error",
+    provider_status: response.status,
+    details: result
+  }, response.status);
+}
 
         const item = result.data?.[0];
 
