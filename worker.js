@@ -1,9 +1,5 @@
 const ALLOWED_ORIGINS = [
-  "https://newmaruti007-maker.github.io",
-  "https://vabra-ai-studio.netlify.app",
-  "https://vabra-ai-studio-2.vandanvandan598.workers.dev",
-  "https://02d84792-veabr-ai-studio-2.vandanvandan598.workers.dev",
-  "https://veabr-ai-studio-2.vandanvandan598.workers.dev"
+  "https://9135ed60-veabr-ai-studio-2.vandanvandan598.workers.dev"
 ];
 export default {
   async fetch(request, env) {
