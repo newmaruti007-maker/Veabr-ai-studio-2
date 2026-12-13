@@ -1,5 +1,5 @@
 
-name = "vabra-ai-studio-2"
+name = "veabr-ai-studio-2"
 main = "worker.js"
 compatibility_date = "2026-11-26"
 
@@ -7,4 +7,3 @@ compatibility_date = "2026-11-26"
 directory = "./"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
-
