@@ -1,5 +1,4 @@
 const ALLOWED_ORIGINS = [
-  "https://vabra-ai-studio-2.vandanvandan598.workers.dev",
   "https://veabr-ai-studio-2.vandanvandan598.workers.dev",
   "https://9135ed60-veabr-ai-studio-2.vandanvandan598.workers.dev"
 ];
