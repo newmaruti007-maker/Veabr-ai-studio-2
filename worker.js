@@ -175,10 +175,16 @@ export default {
         const result = await readJson(response);
 
         if (!response.ok) {
+  console.error("API ERROR:", {
+    provider,
+    status: response.status,
+    message: result.error?.message || result.message || result.error || "Unknown error"
+  });
+
   return json({
-    error: result.error?.message || result.message || "Agnes video API error",
-    provider_status: response.status,
-    details: result
+    error: result.error?.message || result.message || "API request failed",
+    provider,
+    upstream_status: response.status
   }, response.status);
 }
 
