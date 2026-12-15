@@ -173,12 +173,11 @@ export default {
         );
 
         const result = await readJson(response);
-
-        if (!response.ok) {
+if (!response.ok) {
   console.error("API ERROR:", {
     provider,
     status: response.status,
-    message: result.error?.message || result.message || result.error || "Unknown error"
+    message: result.error?.message || result.message
   });
 
   return json({
@@ -188,7 +187,7 @@ export default {
   }, response.status);
 }
 
-        const item = result.data?.[0];
+const item = result.data?.[0];
 
         if (item?.url) {
           const imageResponse = await fetch(item.url);
