@@ -1,6 +1,8 @@
+
 const ALLOWED_ORIGINS = [
   "https://veabr-ai-studio-2.vandanvandan598.workers.dev",
-  "https://9135ed60-veabr-ai-studio-2.vandanvandan598.workers.dev"
+  "https://9135ed60-veabr-ai-studio-2.vandanvandan598.workers.dev",
+  "https://b86a899b-veabr-ai-studio-2.vandanvandan598.workers.dev"
 ];
 export default {
   async fetch(request, env) {
@@ -9,8 +11,8 @@ export default {
 
     const corsHeaders = {
       "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(origin)
-        ? origin
-        : ALLOWED_ORIGINS[0],
+  ? origin
+  : "",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Access-Control-Max-Age": "86400",
