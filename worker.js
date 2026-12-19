@@ -324,19 +324,18 @@ if (!hasImage) {
 
         const result = await readJson(response);
 
-        if (!response.ok) {
-  console.error("TEXT API ERROR:", {
-    provider,
+if (!response.ok) {
+  console.error("VIDEO STATUS API ERROR:", {
     status: response.status,
-    message: result.error?.message || result.message || "Text API error"
+    message: result.error?.message || result.message || "Video status failed"
   });
 
   return json({
-    error: result.error?.message || result.message || "Text API error",
-    provider,
+    error: result.error?.message || result.message || "Video status failed",
     upstream_status: response.status
   }, response.status);
-        }
+}
+
         return json({
           status: result.status || "processing",
           progress: result.progress ?? null,
